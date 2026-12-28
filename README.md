@@ -11,7 +11,7 @@ Bezczelny strażnik przerw dla ludzi, którzy siedzą przy komputerze za długo.
 - **Pierwsze uruchomienie:** okno ustawień z czasem pracy, czasem przerwy i dwoma hasłami.
 - **Praca:** licznik „Do przerwy” w prawym dolnym rogu. Liczy się tylko prawdziwa praca: po minucie bez ruchu myszy i klawiatury zegar staje i pokazuje „💤 Kot czeka”. Ta minuta ciszy się nie wlicza. Jeśli odejdziesz od komputera na tyle, ile trwa kocia przerwa, licznik startuje od zera, bo przerwę już masz za sobą.
 - **Przerwa:** kot na cały ekran, miau, losowy cytat i licznik do końca przerwy. Na koniec gra budzik.
-- **Skrócenie przerwy:** `Ctrl+Shift+K` otwiera okno hasła. Hasło przerwy kończy przerwę, a w nagrodę dostajesz wściekłego kota i cytat o pracoholizmie.
+- **Skrócenie przerwy:** `Ctrl+Shift+K` albo dwuklik w dowolnym miejscu ekranu przerwy otwiera okno hasła. Hasło przerwy kończy przerwę, a w nagrodę dostajesz wściekłego kota i cytat o pracoholizmie.
 - **Tajne hasło:** otwiera ustawienia z przyciskiem „Dezaktywuj kota”. Wściekły kot żegna Cię czymś chamskim i śpi do następnego uruchomienia systemu.
 - **Autostart:** KOT wraca po każdym restarcie.
 
@@ -62,7 +62,7 @@ A cheeky break enforcer for people who sit at the computer for too long. KOT ("c
 - **First run:** a settings window for work time, break time and two passwords.
 - **Work:** a countdown in the bottom-right corner. Only real work counts: after a minute without mouse or keyboard input the clock stops ("💤 Kot czeka"). Step away for as long as a break lasts and the counter resets, because you have already had your break.
 - **Break:** a full-screen cat, a meow, a random quote and a countdown. An alarm sound plays at the end.
-- **Cutting a break short:** `Ctrl+Shift+K` opens the password box. The break password ends the break and summons the angry cat with a quote about workaholism.
+- **Cutting a break short:** `Ctrl+Shift+K` or a double-click anywhere on the break screen opens the password box. The break password ends the break and summons the angry cat with a quote about workaholism.
 - **Secret password:** opens the settings with a "Deactivate the cat" button. The angry cat says goodbye rudely and sleeps until the next system start.
 - **Privacy:** KOT sends nothing and collects nothing. It does not log keystrokes. It only asks the OS how long ago the last input happened. Passwords are stored only as salted PBKDF2 hashes on your computer.
 

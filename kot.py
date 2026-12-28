@@ -4,7 +4,7 @@
 KOT - bezczelny tachograf dla ludzi przy komputerze.
 Windows i Linux. Wymaga tylko Pythona z Tkinterem (Pillow opcjonalnie, do JPG).
 
-Skrót do okna hasła: Ctrl+Shift+K (na ekranie przerwy).
+Okno hasła na ekranie przerwy: Ctrl+Shift+K albo dwuklik w dowolnym miejscu.
 W trakcie pracy: podwójne kliknięcie licznika w prawym dolnym rogu.
 """
 
@@ -662,7 +662,7 @@ class Kot:
             liczenie = "Nie widzę myszy i klawiatury (np. Wayland), więc liczę zwykły czas.\n"
         tk.Label(win, fg="#666", justify="left",
                  text=liczenie +
-                      f"Na ekranie przerwy okno hasła otwiera {SKROT_OPIS}.\n"
+                      f"Na ekranie przerwy okno hasła otwiera {SKROT_OPIS} albo dwuklik w dowolnym miejscu.\n"
                       "W trakcie pracy: podwójne kliknięcie licznika w prawym dolnym rogu.\n"
                       f"Własne obrazki i dźwięki wrzuć do:\n{CFG_DIR}").grid(
             row=8, column=0, columnspan=2, sticky="w", **pad)
@@ -857,11 +857,11 @@ class Kot:
                                            (CZ_TYTUL, max(22, sw // 38)), "#f5c542", int(sw * 0.8))
         for s in SKROT:
             w.bind(s, lambda e: self.okno_hasla_otworz())
-        w.focus_force()
-        try:
-            w.grab_set()
-        except tk.TclError:
-            pass
+        # mysz działa zawsze, nawet gdy system nie odda klawiatury: dwuklik w dowolnym miejscu = okno hasła
+        c.bind("<Double-Button-1>", lambda e: self.okno_hasla_otworz())
+        c.bind("<Button-1>", lambda e: self.zlap_klawiature(w))
+        self.zlap_klawiature(w)
+        w.after(300, lambda: self.zlap_klawiature(w) if w.winfo_exists() and not (self.okno_hasla and self.okno_hasla.winfo_exists()) else None)
         self.zaplanuj_tik()
 
     def koniec_przerwy(self, cytat=None):
@@ -931,6 +931,20 @@ class Kot:
 
     # ---------- hasło
 
+    def zlap_klawiature(self, okno):
+        """Kieruje klawiaturę do KOTA. Na Linuksie łapie ją dla całego ekranu, bo menedżer okien
+        (np. Cinnamon) potrafi nie oddać fokusu oknu na pełnym ekranie; na Windowsie wystarcza zwykły chwyt."""
+        try:
+            okno.focus_force()
+        except tk.TclError:
+            return
+        for globalnie in ((False,) if IS_WINDOWS else (True, False)):
+            try:
+                okno.grab_set_global() if globalnie else okno.grab_set()
+                return
+            except tk.TclError:
+                continue
+
     def okno_hasla_otworz(self):
         if self.okno_hasla and self.okno_hasla.winfo_exists():
             self.okno_hasla.lift()
@@ -968,10 +982,7 @@ class Kot:
         def anuluj():
             o.destroy()
             if self.tryb == "przerwa" and self.okno_przerwy and self.okno_przerwy.winfo_exists():
-                try:
-                    self.okno_przerwy.grab_set()
-                except tk.TclError:
-                    pass
+                self.zlap_klawiature(self.okno_przerwy)
 
         e.bind("<Return>", sprawdz)
         o.bind("<Escape>", lambda _: anuluj())
@@ -981,12 +992,9 @@ class Kot:
         x = (o.winfo_screenwidth() - o.winfo_reqwidth()) // 2
         y = (o.winfo_screenheight() - o.winfo_reqheight()) // 2
         o.geometry(f"+{x}+{y}")
-        o.focus_force()
         e.focus_set()
-        try:
-            o.grab_set()
-        except tk.TclError:
-            pass
+        self.zlap_klawiature(o)
+        o.after(200, lambda: (self.zlap_klawiature(o), e.focus_set()) if o.winfo_exists() else None)
 
     def otworz_ustawienia_tajne(self):
         if self.okno_przerwy and self.okno_przerwy.winfo_exists():
