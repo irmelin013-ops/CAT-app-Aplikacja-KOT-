@@ -1,67 +1,69 @@
-# 🐈 Projekt "Kot" (CatWorkGuard)
+# 🐈 KOT
 
-Inteligentna aplikacja wspierająca ergonomię pracy i wymuszająca przerwy od ekranu komputera (zgodnie z zasadami higieny pracy w IT). Program monitoruje aktywność użytkownika na poziomie systemu operacyjnego i bezwzględnie blokuje dostęp do stacji roboczej, dbając o zdrowie programisty.
-An intelligent application supporting workplace ergonomics and enforcing computer screen breaks (in accordance with IT occupational health guidelines). The program monitors user activity at the operating system level and strictly blocks access to the workstation, actively caring for the developer's health.
+**PL** | [EN](#english)
 
+Bezczelny strażnik przerw dla ludzi, którzy siedzą przy komputerze za długo. KOT liczy w rogu ekranu Twoją prawdziwą pracę, a kiedy przesadzisz, przejmuje cały ekran: miauczy męskim głosem, pokazuje grubego kota ze środkowym palcem i rzuca chamskim cytatem. Działa na Windowsie i Linuksie.
 
-## 🚀 Kluczowe Funkcjonalności
+![Ekran przerwy](zrzuty/przerwa.jpg)
 
-* **Low-Level Input Hooking:** Śledzenie ruchów myszy oraz klawiatury w tle systemu Windows za pomocą biblioteki `pynput`.
-* **Algorytm Bezpiecznej Bezczynności:** Automatyczne odliczanie czasu pracy z uwzględnieniem 60-sekundowego limitu bezczynności. Jeśli odejdziesz od biurka, licznik pracy pauzuje.
-* **Królewskie Przejęcie Ekranu (GUI):** Po 2 godzinach pracy aplikacja tworzy pełnoekranowe okno w `Tkinter` w trybie `-fullscreen` oraz `-topmost`, blokując skróty systemowe (np. Alt+F4) i odcinając dostęp do pulpitu na 30 minut.
-* **Asynchroniczny System Audio:** Wykorzystanie modułu `threading` do równoległego odtwarzania powiadomień dźwiękowych bez blokowania głównego wątku interfejsu graficznego.
-* **Personalizacja Doświadczenia (Easter Egg):** Powiadomienie o przerwie sygnalizowane jest unikalnym, spersonalizowanym komunikatem głosowym ("meaw-xd" w wykonaniu zmysłowego, męskiego głosu) oraz losowym cytatem motywacyjnym.
-* **Windows Registry Integration:** Automatyczne dodawanie wpisu do rejestru Windows (`HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`) przy pierwszym uruchomieniu, w celu zapewnienia autostartu aplikacji wraz z systemem.
-* **Brama Awaryjna:** Możliwość natychmatowej dezaktywacji programu za pomocą dedykowanego hasła administratora (`12345`).
+## Jak działa
 
-## 🛠️ Architektura Techniczna i Biblioteki
+- **Pierwsze uruchomienie:** okno ustawień z czasem pracy, czasem przerwy i dwoma hasłami.
+- **Praca:** licznik „Do przerwy” w prawym dolnym rogu. Liczy się tylko prawdziwa praca: po minucie bez ruchu myszy i klawiatury zegar staje i pokazuje „💤 Kot czeka”. Ta minuta ciszy się nie wlicza. Jeśli odejdziesz od komputera na tyle, ile trwa kocia przerwa, licznik startuje od zera, bo przerwę już masz za sobą.
+- **Przerwa:** kot na cały ekran, miau, losowy cytat i licznik do końca przerwy. Na koniec gra budzik.
+- **Skrócenie przerwy:** `Ctrl+Shift+K` otwiera okno hasła. Hasło przerwy kończy przerwę, a w nagrodę dostajesz wściekłego kota i cytat o pracoholizmie.
+- **Tajne hasło:** otwiera ustawienia z przyciskiem „Dezaktywuj kota”. Wściekły kot żegna Cię czymś chamskim i śpi do następnego uruchomienia systemu.
+- **Autostart:** KOT wraca po każdym restarcie.
 
-Projekt został w całości napisany w języku **Python 3** przy użyciu następujących technologii:
-* `pynput` – przechwytywanie zdarzeń systemowych z myszy i klawiatury.
-* `pywin32` (`win32api`, `win32gui`, `win32con`) – integracja z niskopoziomowym API systemu Windows 11 Pro i rejestrem.
-* `tkinter` – autorskie, pełnoekranowe środowisko blokady stacji roboczej.
-* `winsound` – obsługa natywnych formatów audio (.wav) systemu Windows.
-* `threading` – zarządzanie wątkami w celu zapewnienia płynności działania aplikacji.
+![Wściekły kot po haśle przerwy](zrzuty/wsciekly_kot.jpg)
 
----
+## Prywatność
 
-# 🐈 CatWorkGuard Project
+KOT nic nie wysyła i niczego nie zbiera. Nie podsłuchuje klawiszy, tylko pyta system, ile sekund minęło od ostatniego ruchu myszy lub klawiatury (Windows: `GetLastInputInfo`, Linux: XScreenSaver). Hasła trzyma wyłącznie jako skróty PBKDF2 w pliku ustawień na Twoim komputerze.
 
-An intelligent application designed to improve workplace ergonomics by enforcing screensaver and desk breaks (aligned with IT occupational health guidelines). The program monitors user activity at the OS level and strictly locks down the workstation, actively protecting the developer's health.
+## Uruchomienie
 
-## 🚀 Key Features
+**Linux (Mint, Ubuntu):**
 
-* **Low-Level Input Hooking:** Tracks mouse movements and keyboard strokes in the background of Windows using the `pynput` library.
-* **Smart Idle Algorithm:** Automatic work timer with a built-in 60-second inactivity buffer. Stepping away from the desk automatically pauses the counter.
-* **Workstation Takeover (GUI):** After 2 hours of continuous work, the app triggers a full-screen window in `Tkinter` using `-fullscreen` and `-topmost` attributes, overriding system shortcuts (such as Alt+F4) and blocking desktop access for 30 minutes.
-* **Asynchronous Audio System:** Implements the `threading` module for parallel playback of audio notifications without interrupting or freezing the main GUI thread.
-* **Custom User Experience (Easter Egg):** Break notifications feature a unique, personalized voice alert ("meaw-xd" delivered by a rich, deep male voice) alongside randomized motivational quotes.
-* **Windows Registry Integration:** Automatically injects a launch key into the Windows Registry (`HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`) on the initial startup to ensure application persistence via system autostart.
-* **Emergency Override:** Allows immediate program deactivation using a dedicated administrator password (`12345`).
+```
+sudo apt install python3-tk python3-pil python3-pil.imagetk
+python3 kot.py
+```
 
-## 🛠️ Technical Architecture & Libraries
+**Windows:** `pythonw kot.py` albo plik .exe:
 
-Built entirely in **Python 3** using the following ecosystem components:
-* `pynput` – OS-level event listening for mouse and keyboard inputs.
-* `pywin32` (`win32api`, `win32gui`, `win32con`) – Integration with low-level Windows 11 Pro APIs and Registry.
-* `tkinter` – Custom full-screen workstation lock interface.
-* `winsound` – Native handling of Windows audio (.wav formats).
-* `threading` – Thread management ensuring high software responsiveness.
+```
+pip install pyinstaller pillow
+pyinstaller --noconsole --onefile --name KOT --icon zasoby\ikona.ico --add-data "zasoby;zasoby" kot.py
+```
 
-## 📦 How to Run
+Gotowy plik pojawi się w `dist\KOT.exe`.
 
-1. Clone the repository.
-2. Install required system packages:
-   ```bash
-   pip install pynput pywin32
-   ```
-3. Place the `meaw-xd.wav` and `budzik_do_roboty.wav` files in the root folder.
-4. Run the application:
-   ```bash
-   python kot.py
-   ```
+## Własne koty i dźwięki
+
+KOT trzyma swoje pliki w `%APPDATA%\KOT` (Windows) albo w `~/.config/kot` (Linux):
+
+- `obrazki/`: koty na ekran przerwy, losowane za każdym razem,
+- `obrazki_wsciekly/`: chamskie grafiki do wściekłego kota,
+- `dzwieki/`: `miau.wav`, `koniec_przerwy.wav` i `wsciekly.wav`.
+
+Podmieniaj je dowolnie. KOT nie nadpisuje plików, które wrzucisz sama.
+
+## Czcionki
+
+Tytuły: **Bangers**, tekst: **Rubik**. Oba kroje są na licencji SIL Open Font License, a jej pełne teksty leżą w `zasoby/czcionki`.
 
 ---
-*Projekt stworzony w celach edukacyjnych, zdrowotnych oraz dla poprawy humoru podczas długich sesji kodowania.*
-*Project created for educational and health promotion purposes, adding a bit of humor to long coding sessions.*
 
+## English
+
+A cheeky break enforcer for people who sit at the computer for too long. KOT ("cat" in Polish) tracks your real working time in the corner of the screen. When you overdo it, it takes over the whole screen: it meows in a deep male voice, shows a fat cat giving you the finger and throws a rude quote at you. Runs on Windows and Linux.
+
+- **First run:** a settings window for work time, break time and two passwords.
+- **Work:** a countdown in the bottom-right corner. Only real work counts: after a minute without mouse or keyboard input the clock stops ("💤 Kot czeka"). Step away for as long as a break lasts and the counter resets, because you have already had your break.
+- **Break:** a full-screen cat, a meow, a random quote and a countdown. An alarm sound plays at the end.
+- **Cutting a break short:** `Ctrl+Shift+K` opens the password box. The break password ends the break and summons the angry cat with a quote about workaholism.
+- **Secret password:** opens the settings with a "Deactivate the cat" button. The angry cat says goodbye rudely and sleeps until the next system start.
+- **Privacy:** KOT sends nothing and collects nothing. It does not log keystrokes. It only asks the OS how long ago the last input happened. Passwords are stored only as salted PBKDF2 hashes on your computer.
+
+Run on Linux with `sudo apt install python3-tk python3-pil python3-pil.imagetk` and `python3 kot.py`. On Windows, run `pythonw kot.py` or build an .exe with the PyInstaller command above. Fonts: Bangers and Rubik, both under the SIL Open Font License (see `zasoby/czcionki`).
