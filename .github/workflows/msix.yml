@@ -1,0 +1,73 @@
+name: KOT dla Microsoft Store (MSIX)
+
+# Uruchamiane ręcznie: Actions > "KOT dla Microsoft Store (MSIX)" > Run workflow.
+# Trzy pierwsze pola kopiujesz ze strony Product identity w Partner Center.
+# Przy każdym pull requeście buduje się też paczka próbna z testowymi danymi,
+# żeby sprawdzić, że wszystko się składa (tej paczki nie wysyła się do Store).
+on:
+  pull_request:
+    paths:
+      - "kot.py"
+      - "zasoby/**"
+      - "msix/**"
+      - ".github/workflows/msix.yml"
+  workflow_dispatch:
+    inputs:
+      identity_name:
+        description: "Package/Identity/Name (z Partner Center)"
+        required: true
+      publisher:
+        description: "Package/Identity/Publisher, zaczyna się od CN= (z Partner Center)"
+        required: true
+      publisher_display_name:
+        description: "Package/Properties/PublisherDisplayName (z Partner Center)"
+        required: true
+      display_name:
+        description: "Nazwa aplikacji, taka jak zarezerwowana w Partner Center"
+        required: true
+        default: "KOT"
+      version:
+        description: "Wersja paczki, ostatnia liczba musi być 0"
+        required: true
+        default: "1.0.0.0"
+
+permissions:
+  contents: read
+
+jobs:
+  msix:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Zależności
+        run: python -m pip install --upgrade pip pyinstaller pillow
+
+      - name: Budowa KOT.exe (PyInstaller, tryb folderu)
+        run: pyinstaller --noconfirm --noconsole --onedir --name KOT --icon zasoby\ikona.ico --add-data "zasoby;zasoby" kot.py
+
+      - name: Paczka MSIX
+        shell: pwsh
+        env:
+          KOT_IDENTITY_NAME: ${{ inputs.identity_name || 'TestKot.KOT' }}
+          KOT_PUBLISHER: ${{ inputs.publisher || 'CN=00000000-0000-0000-0000-000000000000' }}
+          KOT_PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'Test' }}
+          KOT_DISPLAY_NAME: ${{ inputs.display_name || 'KOT' }}
+          KOT_VERSION: ${{ inputs.version || '1.0.0.0' }}
+        run: >-
+          ./msix/zbuduj_msix.ps1
+          -IdentityName $env:KOT_IDENTITY_NAME
+          -Publisher $env:KOT_PUBLISHER
+          -PublisherDisplayName $env:KOT_PUBLISHER_DISPLAY_NAME
+          -DisplayName $env:KOT_DISPLAY_NAME
+          -Version $env:KOT_VERSION
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event_name == 'pull_request' && 'KOT-msix-proba' || 'KOT-msix' }}
+          path: out/KOT.msix
+          if-no-files-found: error

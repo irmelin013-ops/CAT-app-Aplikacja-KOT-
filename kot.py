@@ -150,6 +150,18 @@ def zapisz_ustawienia(cfg: dict):
 # ---------------------------------------------------------------- autostart
 
 
+def w_paczce_msix() -> bool:
+    """Czy KOT działa jako paczka MSIX z Microsoft Store (wtedy autostartem rządzi Windows)."""
+    if not IS_WINDOWS:
+        return False
+    try:
+        dlugosc = ctypes.c_uint32(0)
+        # 15700 = APPMODEL_ERROR_NO_PACKAGE; każdy inny wynik znaczy, że proces ma tożsamość paczki
+        return ctypes.windll.kernel32.GetCurrentPackageFullName(ctypes.byref(dlugosc), None) != 15700
+    except (AttributeError, OSError):
+        return False
+
+
 def polecenie_startowe() -> list:
     if getattr(sys, "frozen", False):
         return [sys.executable]
@@ -162,6 +174,8 @@ def polecenie_startowe() -> list:
 
 
 def ustaw_autostart(wlacz: bool):
+    if w_paczce_msix():
+        return  # w paczce autostart to zadanie startowe z manifestu, użytkownik włącza je w Ustawieniach Windows
     cmd = polecenie_startowe()
     if IS_WINDOWS:
         import winreg
@@ -653,8 +667,13 @@ class Kot:
             e = tk.Entry(win, show="•", width=24)
             pola[klucz] = e
             wiersz(r, opis + (dopisek if r in (3, 5) else ""), e)
-        tk.Checkbutton(win, text="Uruchamiaj KOTA razem z systemem", variable=auto).grid(
-            row=7, column=0, columnspan=2, sticky="w", **pad)
+        if w_paczce_msix():
+            tk.Label(win, fg="#666", justify="left",
+                     text="KOT startuje razem z Windowsem. Wyłączysz to w Ustawieniach Windows:\n"
+                          "Aplikacje → Uruchamianie.").grid(row=7, column=0, columnspan=2, sticky="w", **pad)
+        else:
+            tk.Checkbutton(win, text="Uruchamiaj KOTA razem z systemem", variable=auto).grid(
+                row=7, column=0, columnspan=2, sticky="w", **pad)
         if self.czujnik.zrodlo:
             liczenie = (f"Kot liczy tylko prawdziwą pracę: minuta bez myszy i klawiatury = zegar stoi.\n"
                         f"Odejdziesz na {cfg.get('przerwa_min', 10)}+ min? To była przerwa, licznik startuje od zera.\n")
