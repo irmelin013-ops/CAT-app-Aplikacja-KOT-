@@ -39,6 +39,10 @@ pyinstaller --noconsole --onefile --name KOT --icon zasoby\ikona.ico --add-data 
 
 Gotowy plik pojawi się w `dist\KOT.exe`.
 
+## Microsoft Store
+
+Zestaw do wydania KOTA w Microsoft Store leży w folderze `msix` (instrukcja krok po kroku w `msix/README.md`), a teksty do sklepu w `store/OPIS.md`. Paczkę MSIX buduje GitHub Actions, więc nie potrzeba własnego Windowsa.
+
 ## Własne koty i dźwięki
 
 KOT trzyma swoje pliki w `%APPDATA%\KOT` (Windows) albo w `~/.config/kot` (Linux):
