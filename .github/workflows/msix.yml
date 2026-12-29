@@ -2,7 +2,15 @@ name: KOT dla Microsoft Store (MSIX)
 
 # Uruchamiane ręcznie: Actions > "KOT dla Microsoft Store (MSIX)" > Run workflow.
 # Trzy pierwsze pola kopiujesz ze strony Product identity w Partner Center.
+# Przy każdym pull requeście buduje się też paczka próbna z testowymi danymi,
+# żeby sprawdzić, że wszystko się składa (tej paczki nie wysyła się do Store).
 on:
+  pull_request:
+    paths:
+      - "kot.py"
+      - "zasoby/**"
+      - "msix/**"
+      - ".github/workflows/msix.yml"
   workflow_dispatch:
     inputs:
       identity_name:
@@ -45,11 +53,11 @@ jobs:
       - name: Paczka MSIX
         shell: pwsh
         env:
-          KOT_IDENTITY_NAME: ${{ inputs.identity_name }}
-          KOT_PUBLISHER: ${{ inputs.publisher }}
-          KOT_PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name }}
-          KOT_DISPLAY_NAME: ${{ inputs.display_name }}
-          KOT_VERSION: ${{ inputs.version }}
+          KOT_IDENTITY_NAME: ${{ inputs.identity_name || 'TestKot.KOT' }}
+          KOT_PUBLISHER: ${{ inputs.publisher || 'CN=00000000-0000-0000-0000-000000000000' }}
+          KOT_PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'Test' }}
+          KOT_DISPLAY_NAME: ${{ inputs.display_name || 'KOT' }}
+          KOT_VERSION: ${{ inputs.version || '1.0.0.0' }}
         run: >-
           ./msix/zbuduj_msix.ps1
           -IdentityName $env:KOT_IDENTITY_NAME
@@ -60,6 +68,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: KOT-msix
+          name: ${{ github.event_name == 'pull_request' && 'KOT-msix-proba' || 'KOT-msix' }}
           path: out/KOT.msix
           if-no-files-found: error
